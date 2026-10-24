@@ -19,4 +19,5 @@ Implements [IComparable](https://docs.microsoft.com/en-us/dotnet/api/system.icom
 | WS2_V2 | 1 | WS2 version 2. |
 | WS2_V3 | 2 | WS2 version 3. |
 | WS2_V3_1 | 3 | Tweaked version of version 3. |
-| WSC_V1 | 4 | WSC script format used in older games. |
+| WSC_V1 | 4 | WSC script version 1. |
+| WSC_V2 | 5 | WSC script version 2. |

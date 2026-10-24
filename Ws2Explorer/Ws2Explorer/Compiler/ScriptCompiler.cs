@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Ws2Explorer.Compiler;
@@ -15,6 +16,11 @@ public static class ScriptCompiler
     public static bool Debug { get; set; } = false;
 
     /// <summary>
+    /// The default encoding for name and message text.
+    /// </summary>
+    public static Encoding DefaultEncoding { get; set; } = SjisEncoding.Encoding;
+
+    /// <summary>
     /// Decompile a WS2 file to a list of ops.
     /// </summary>
     /// <param name="stream">The input data.</param>
@@ -23,8 +29,13 @@ public static class ScriptCompiler
     /// Whether decompilation finished with labels that do
     /// not point to a valid location.
     /// </param>
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// <returns></returns>
-    public static List<Op> DecompileWs2(BinaryStream stream, out ScriptVersion version, out bool hasUnresolvedLabels)
+    public static List<Op> DecompileWs2(
+        BinaryStream stream,
+        out ScriptVersion version,
+        out bool hasUnresolvedLabels,
+        Encoding? encoding = null)
     {
         var versions = new ScriptVersion[] {
             ScriptVersion.WS2_V3,
@@ -32,7 +43,7 @@ public static class ScriptCompiler
             ScriptVersion.WS2_V1,
             ScriptVersion.WS2_V3_1, // Rare
         };
-        return Decompile(stream, versions, false, out version, out hasUnresolvedLabels);
+        return Decompile(stream, versions, false, encoding, out version, out hasUnresolvedLabels);
     }
 
     /// <summary>
@@ -40,8 +51,12 @@ public static class ScriptCompiler
     /// </summary>
     /// <param name="stream">The input data.</param>
     /// <param name="version">The version that the script successfully decompiled as.</param>
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// <returns></returns>
-    public static List<Op> DecompileWs2(BinaryStream stream, out ScriptVersion version)
+    public static List<Op> DecompileWs2(
+        BinaryStream stream,
+        out ScriptVersion version,
+        Encoding? encoding = null)
     {
         var versions = new ScriptVersion[] {
             ScriptVersion.WS2_V3,
@@ -49,7 +64,7 @@ public static class ScriptCompiler
             ScriptVersion.WS2_V1,
             ScriptVersion.WS2_V3_1, // Rare
         };
-        return Decompile(stream, versions, true, out version, out _);
+        return Decompile(stream, versions, true, encoding, out version, out _);
     }
 
     /// <summary>
@@ -61,14 +76,19 @@ public static class ScriptCompiler
     /// Whether decompilation finished with labels that do
     /// not point to a valid location.
     /// </param>
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// <returns></returns>
-    public static List<Op> DecompileWsc(BinaryStream stream, out ScriptVersion version, out bool hasUnresolvedLabels)
+    public static List<Op> DecompileWsc(
+        BinaryStream stream,
+        out ScriptVersion version,
+        out bool hasUnresolvedLabels,
+        Encoding? encoding = null)
     {
         var versions = new ScriptVersion[] {
             ScriptVersion.WSC_V2,
             ScriptVersion.WSC_V1,
         };
-        return Decompile(stream, versions, false, out version, out hasUnresolvedLabels);
+        return Decompile(stream, versions, false, encoding, out version, out hasUnresolvedLabels);
     }
 
     /// <summary>
@@ -76,17 +96,27 @@ public static class ScriptCompiler
     /// </summary>
     /// <param name="stream">The input data.</param>
     /// <param name="version">The version that the script successfully decompiled as.</param>
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// <returns></returns>
-    public static List<Op> DecompileWsc(BinaryStream stream, out ScriptVersion version)
+    public static List<Op> DecompileWsc(
+        BinaryStream stream,
+        out ScriptVersion version,
+        Encoding? encoding = null)
     {
         var versions = new ScriptVersion[] {
             ScriptVersion.WSC_V2,
             ScriptVersion.WSC_V1,
         };
-        return Decompile(stream, versions, true, out version, out _);
+        return Decompile(stream, versions, true, encoding, out version, out _);
     }
 
-    private static List<Op> Decompile(BinaryStream stream, ScriptVersion[] versions, bool mustResolveLabels, out ScriptVersion version, out bool hasUnresolvedLabels)
+    private static List<Op> Decompile(
+        BinaryStream stream,
+        ScriptVersion[] versions,
+        bool mustResolveLabels,
+        Encoding? encoding,
+        out ScriptVersion version,
+        out bool hasUnresolvedLabels)
     {
         var exceptions = new List<Exception>();
         (List<Op> ops, ScriptVersion version)? firstDecompiledWithUnresolvedLabels = null;
@@ -95,7 +125,7 @@ public static class ScriptCompiler
             try
             {
                 version = v;
-                var ret = DecompileVersion(stream, v, out var unresolvedLabels);
+                var ret = DecompileVersion(stream, v, encoding ?? DefaultEncoding, out var unresolvedLabels);
                 hasUnresolvedLabels = unresolvedLabels.Count > 0;
                 if (hasUnresolvedLabels)
                 {
@@ -127,7 +157,11 @@ public static class ScriptCompiler
         throw new AggregateException("Failed to decompile script file for any version.", exceptions);
     }
 
-    private static List<Op> DecompileVersion(BinaryStream stream, ScriptVersion version, out HashSet<int> unresolvedLabels)
+    private static List<Op> DecompileVersion(
+        BinaryStream stream,
+        ScriptVersion version,
+        Encoding encoding,
+        out HashSet<int> unresolvedLabels)
     {
         // Rotate bits
         using var data = new BinaryStream(stream.Length);
@@ -148,7 +182,7 @@ public static class ScriptCompiler
         while (reader.Position < reader.Length)
         {
             var offset = reader.Position;
-            var op = ReadOp(reader, version);
+            var op = ReadOp(reader, version, encoding);
             if (op.Code == Opcode.WS2_FILE_END_FF /* or WSC_FILE_END_FF */ && reader.Position != reader.Length)
             {
                 throw new InvalidDataException($"Unexpected FileEnd op at offset 0x{offset:X2}.");
@@ -172,7 +206,7 @@ public static class ScriptCompiler
                     ops[i] = (
                         ops[i].op.WithArgument(j, Argument.NewRelativeLabel(new(
                             label.RelativeAddress,
-                            offset + op.Size + label.RelativeAddress))),
+                            offset + op.GetSize(encoding) + label.RelativeAddress))),
                         offset);
                 }
             }
@@ -200,16 +234,16 @@ public static class ScriptCompiler
         return finalOps;
     }
 
-    private static Op ReadOp(BinaryReader reader, ScriptVersion version)
+    private static Op ReadOp(BinaryReader reader, ScriptVersion version, Encoding encoding)
     {
         var code = reader.ReadUInt8();
         var format = OpFormat.Formats[(int)version][code]
             ?? throw new InvalidDataException($"Invalid opcode 0x{code:X2} for version {version} at offset 0x{reader.Position - 1:X2}.");
-        var args = format.Format.Select(t => ReadArgument(reader, t));
+        var args = format.Format.Select(t => ReadArgument(reader, t, encoding));
         return new Op { Code = (Opcode)code, Arguments = [.. args] };
     }
 
-    private static Argument ReadArgument(BinaryReader reader, char type)
+    private static Argument ReadArgument(BinaryReader reader, char type, Encoding encoding)
     {
         switch (type)
         {
@@ -228,7 +262,7 @@ public static class ScriptCompiler
             case 's':
                 return Argument.NewString(reader.ReadSjisString());
             case 't':
-                return Argument.NewAffixedString(new(reader.ReadSjisString()));
+                return Argument.NewAffixedString(new(reader.ReadString(encoding)));
             case 'H':
                 {
                     var len = reader.ReadUInt8();
@@ -250,11 +284,11 @@ public static class ScriptCompiler
                         arr[i] = new Ws2Choice
                         {
                             Id = reader.ReadUInt16(),
-                            Text = reader.ReadSjisString(),
+                            Text = reader.ReadString(encoding),
                             Arg3 = reader.ReadUInt8(),
                             Arg4 = reader.ReadUInt8(),
                             Arg5 = reader.ReadUInt8(),
-                            JumpOp = ReadOp(reader, ScriptVersion.WS2_V1 /* Consistent across WS2 versions */),
+                            JumpOp = ReadOp(reader, ScriptVersion.WS2_V1 /* Consistent across WS2 versions */, encoding),
                         };
                     }
                     return Argument.NewWs2ChoiceArray(arr);
@@ -268,11 +302,11 @@ public static class ScriptCompiler
                         arr[i] = new WscChoice
                         {
                             Id = reader.ReadUInt16(),
-                            Text = reader.ReadSjisString(),
+                            Text = reader.ReadString(encoding),
                             Arg3 = reader.ReadUInt8(),
                             Arg4 = reader.ReadUInt8(),
                             Arg5 = reader.ReadUInt8(),
-                            JumpOp = ReadOp(reader, ScriptVersion.WSC_V1 /* Consistent across WSC versions */),
+                            JumpOp = ReadOp(reader, ScriptVersion.WSC_V1 /* Consistent across WSC versions */, encoding),
                         };
                     }
                     return Argument.NewWscChoiceArray(arr);
@@ -289,10 +323,11 @@ public static class ScriptCompiler
     /// <param name="mustResolveLabels">
     /// Whether all labels must point to valid locations.
     /// </param>
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// <returns></returns>
-    public static BinaryStream Compile(IEnumerable<Op> ops, bool mustResolveLabels = true)
+    public static BinaryStream Compile(IEnumerable<Op> ops, bool mustResolveLabels = true, Encoding? encoding = null)
     {
-        var ret = Compile(ops, out HashSet<int> unresolvedLabels);
+        var ret = Compile(ops, encoding, out HashSet<int> unresolvedLabels);
         if (mustResolveLabels && unresolvedLabels.Count > 0)
         {
             ret.Dispose();
@@ -309,10 +344,11 @@ public static class ScriptCompiler
     /// Whether compilation finished with labels that do
     /// not point to a valid location.
     /// </param>
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// <returns></returns>
-    public static BinaryStream Compile(IEnumerable<Op> ops, out bool hasUnresolvedLabels)
+    public static BinaryStream Compile(IEnumerable<Op> ops, out bool hasUnresolvedLabels, Encoding? encoding = null)
     {
-        var ret = Compile(ops, out HashSet<int> unresolvedLabels);
+        var ret = Compile(ops, encoding, out HashSet<int> unresolvedLabels);
         hasUnresolvedLabels = unresolvedLabels.Count > 0;
         return ret;
     }
@@ -333,8 +369,10 @@ public static class ScriptCompiler
         return Enum.Parse<ScriptVersion>(versionOp.Arguments[0].String);
     }
 
-    private static BinaryStream Compile(IEnumerable<Op> ops, out HashSet<int> unresolvedLabels)
+    private static BinaryStream Compile(IEnumerable<Op> ops, Encoding? encoding, out HashSet<int> unresolvedLabels)
     {
+        encoding ??= DefaultEncoding;
+
         // Calculate map of labels to offsets.
         var len = 0;
         var labelMap = new Dictionary<int, int>();
@@ -347,7 +385,7 @@ public static class ScriptCompiler
             }
             else
             {
-                len += op.Size;
+                len += op.GetSize(encoding);
             }
         }
 
@@ -364,7 +402,7 @@ public static class ScriptCompiler
                 case (int)Opcode.LABEL:
                     break;
                 case (>= 0) and (<= 0xFF):
-                    WriteOp(writer, op, labelMap, unresolvedLabels);
+                    WriteOp(writer, op, encoding, labelMap, unresolvedLabels);
                     break;
                 default:
                     throw new InvalidDataException($"Invalid op code 0x{op.Code:X2}.");
@@ -384,16 +422,27 @@ public static class ScriptCompiler
         return data;
     }
 
-    private static void WriteOp(BinaryWriter writer, Op op, Dictionary<int, int> labelMap, HashSet<int> unresolvedLabels)
+    private static void WriteOp(
+        BinaryWriter writer,
+        Op op,
+        Encoding encoding,
+        Dictionary<int, int> labelMap,
+        HashSet<int> unresolvedLabels)
     {
         writer.WriteUInt8((byte)op.Code);
         for (int i = 0; i < op.Arguments.Length; i++)
         {
-            WriteArgument(writer, op, i, labelMap, unresolvedLabels);
+            WriteArgument(writer, op, i, encoding, labelMap, unresolvedLabels);
         }
     }
 
-    private static void WriteArgument(BinaryWriter writer, Op op, int argIndex, Dictionary<int, int> labelMap, HashSet<int> unresolvedLabels)
+    private static void WriteArgument(
+        BinaryWriter writer,
+        Op op,
+        int argIndex,
+        Encoding encoding,
+        Dictionary<int, int> labelMap,
+        HashSet<int> unresolvedLabels)
     {
         var arg = op.Arguments[argIndex];
         switch (arg.Value)
@@ -414,7 +463,7 @@ public static class ScriptCompiler
                 }
                 break;
             case RelativeLabel r:
-                var opEndOffset = writer.Position + op.Arguments[argIndex..].Sum(arg => arg.Size);
+                var opEndOffset = writer.Position + op.Arguments[argIndex..].Sum(arg => arg.GetSize(encoding));
                 if (r.ComputedAbsoluteAddress == 0)
                 {
                     writer.WriteInt32(0);
@@ -445,7 +494,7 @@ public static class ScriptCompiler
                 writer.WriteSjisString(s);
                 break;
             case AffixedString s:
-                writer.WriteSjisString(s.FullString);
+                writer.WriteString(s.FullString, encoding);
                 break;
             case ImmutableArray<string> arr:
                 writer.WriteUInt8(checked((byte)arr.Length));
@@ -466,11 +515,11 @@ public static class ScriptCompiler
                 foreach (var elem in arr)
                 {
                     writer.WriteUInt16(elem.Id);
-                    writer.WriteSjisString(elem.Text);
+                    writer.WriteString(elem.Text, encoding);
                     writer.WriteUInt8(elem.Arg3);
                     writer.WriteUInt8(elem.Arg4);
                     writer.WriteUInt8(elem.Arg5);
-                    WriteOp(writer, elem.JumpOp, labelMap, unresolvedLabels);
+                    WriteOp(writer, elem.JumpOp, encoding, labelMap, unresolvedLabels);
                 }
                 break;
             case ImmutableArray<WscChoice> arr:
@@ -478,11 +527,11 @@ public static class ScriptCompiler
                 foreach (var elem in arr)
                 {
                     writer.WriteUInt16(elem.Id);
-                    writer.WriteSjisString(elem.Text);
+                    writer.WriteString(elem.Text, encoding);
                     writer.WriteUInt8(elem.Arg3);
                     writer.WriteUInt8(elem.Arg4);
                     writer.WriteUInt8(elem.Arg5);
-                    WriteOp(writer, elem.JumpOp, labelMap, unresolvedLabels);
+                    WriteOp(writer, elem.JumpOp, encoding, labelMap, unresolvedLabels);
                 }
                 break;
             default:
@@ -529,8 +578,6 @@ public static class ScriptCompiler
         var array = JsonSerializer.Deserialize<JsonArray>(json);
         var version = Enum.Parse<ScriptVersion>(
             array[0]!["args"]![0]!.GetValue<string>());
-        return array
-            .Select(node => Op.FromJson(node!, version))
-            .ToList();
+        return [.. array.Select(node => Op.FromJson(node!, version))];
     }
 }

@@ -248,6 +248,19 @@ public void WriteSjisString(string v)
 
 `v` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
 
+### **WriteGbkString(String)**
+
+Writes a null terminated GBK encoded string to the
+ stream at the current position and advances the position.
+
+```csharp
+public void WriteGbkString(string v)
+```
+
+#### Parameters
+
+`v` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+
 ### **WriteUTF8String(String)**
 
 Writes a null terminated UTF-8 encoded string to the
@@ -273,6 +286,21 @@ public void WriteUTF16String(string v)
 #### Parameters
 
 `v` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+### **WriteString(String, Encoding)**
+
+Writes a null terminated string to the stream at the current position
+ and advances the position.
+
+```csharp
+public void WriteString(string v, Encoding encoding)
+```
+
+#### Parameters
+
+`v` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+`encoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
 
 ### **WriteInt8At(Int32, SByte)**
 

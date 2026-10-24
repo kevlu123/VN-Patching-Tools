@@ -88,17 +88,20 @@ public ScriptVersion Version { get; }
 
 ## Constructors
 
-### **Ws2File(IEnumerable&lt;Op&gt;)**
+### **Ws2File(IEnumerable&lt;Op&gt;, Encoding)**
 
 Constructs a WS2 file from a list of ops.
 
 ```csharp
-public Ws2File(IEnumerable<Op> ops)
+public Ws2File(IEnumerable<Op> ops, Encoding encoding)
 ```
 
 #### Parameters
 
 `ops` [IEnumerable&lt;Op&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
+
+`encoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
+Text encoding used for name and message text.
 
 ## Methods
 

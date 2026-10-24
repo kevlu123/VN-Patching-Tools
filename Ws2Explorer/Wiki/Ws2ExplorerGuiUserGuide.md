@@ -61,6 +61,7 @@
     - [Show Metadata](#show-metadata)
     - [PNA](#pna)
       - [Show Empty](#show-empty)
+  - [Script Text Encoding](#script-text-encoding)
   - [Menu \> Game](#menu--game)
     - [Launch Game](#launch-game)
     - [Set WS2 Entry Point](#set-ws2-entry-point)
@@ -322,6 +323,11 @@ View options for PNA archives.
 #### Show Empty
 
 Show empty entries in the file listing.
+
+## Script Text Encoding
+
+Select the text encoding used to compile and decompile names and
+message text in WS2/WSC scripts.
 
 ## Menu > Game
 

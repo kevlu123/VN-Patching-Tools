@@ -213,7 +213,7 @@ public static class FileTool
     /// <returns>The modified archive.</returns>
     public static Task<IArchive> ModifyFolder(
         IArchive archive,
-        Action<IDictionary<string, BinaryStream>> modify,
+        Action<DisposingDictionary<string, BinaryStream>> modify,
         IProgress<TaskProgressInfo>? progress = null,
         CancellationToken ct = default)
     {
@@ -238,21 +238,13 @@ public static class FileTool
     /// <returns>The modified archive.</returns>
     public static async Task<IArchive> ModifyFolder(
         IArchive archive,
-        Func<IDictionary<string, BinaryStream>, Task> modify,
+        Func<DisposingDictionary<string, BinaryStream>, Task> modify,
         IProgress<TaskProgressInfo>? progress = null,
         CancellationToken ct = default)
     {
-        var contents = await archive.LoadAllStreams(progress, ct);
-        try
-        {
-            await modify(contents);
-            return archive.Create(contents);
-        }
-        catch
-        {
-            contents.Dispose();
-            throw;
-        }
+        using var contents = await archive.LoadAllStreams(progress, ct);
+        await modify(contents);
+        return archive.Create(contents);
     }
 
     /// <summary>
@@ -279,6 +271,7 @@ public static class FileTool
             }
             else if (oldName != newName)
             {
+                stream.IncRef();
                 contents[newName] = stream;
                 contents.Remove(oldName);
             }
@@ -450,17 +443,21 @@ public static class FileTool
                         {
                             throw new IOException($"File '{name}' already exists.");
                         }
+                        stream.IncRef();
                         contents[name] = stream;
                         break;
                     case OverwriteMode.Overwrite:
+                        stream.IncRef();
                         contents[name] = stream;
                         break;
                     case OverwriteMode.Rename:
+                        stream.IncRef();
                         contents[AlternativeName(name, existing)] = stream;
                         break;
                     case OverwriteMode.Skip:
                         if (!contents.ContainsKey(name))
                         {
+                            stream.IncRef();
                             contents[name] = stream;
                         }
                         break;
@@ -720,7 +717,6 @@ public static class FileTool
                         if (oldArchive.ListFiles().Any(f => f.Filename == name))
                         {
                             var content = await oldArchive.OpenFile(name, progress, ct);
-                            content.IncRef();
                             old[name] = content;
                             goto next;
                         }
@@ -731,8 +727,15 @@ public static class FileTool
             }
         }
 
+        static KeyValuePair<string, BinaryStream> IncRef(KeyValuePair<string, BinaryStream> kvp)
+        {
+            kvp.Value.IncRef();
+            return kvp;
+        }
+
         return new[] { @new, old, common, changed }
             .SelectMany(x => x)
+            .Select(IncRef)
             .ToDisposingDictionary();
     }
 

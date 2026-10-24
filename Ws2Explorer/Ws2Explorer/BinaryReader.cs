@@ -238,6 +238,26 @@ public class BinaryReader
     }
 
     /// <summary>
+    /// Reads a null terminated GBK encoded string at the
+    /// current position and advances the position.
+    /// </summary>
+    /// <returns></returns>
+    public string ReadGbkString()
+    {
+        var bytes = new List<byte>();
+        while (true)
+        {
+            var b = ReadUInt8();
+            if (b == 0)
+            {
+                break;
+            }
+            bytes.Add(b);
+        }
+        return GbkEncoding.Encoding.GetString(CollectionsMarshal.AsSpan(bytes));
+    }
+
+    /// <summary>
     /// Reads a null terminated UTF-16 encoded string at the
     /// current position and advances the position.
     /// </summary>
@@ -257,6 +277,37 @@ public class BinaryReader
             bytes.Add(b2);
         }
         return Encoding.Unicode.GetString(CollectionsMarshal.AsSpan(bytes));
+    }
+
+    /// <summary>
+    /// Reads a null terminated string at the current position and advances the position.
+    /// Currently, only UTF-8, UTF-16, Shift-JIS, and GBK encodings are supported.
+    /// </summary>
+    /// <param name="encoding"></param>
+    /// <returns></returns>
+    public string ReadString(Encoding encoding)
+    {
+        if (encoding == Encoding.UTF8)
+        {
+            return ReadUTF8String();
+        }
+        else if (encoding == Encoding.Unicode)
+        {
+            return ReadUTF16String();
+        }
+        else if (encoding == SjisEncoding.Encoding)
+        {
+            return ReadSjisString();
+        }
+        else if (encoding == GbkEncoding.Encoding)
+        {
+            return ReadGbkString();
+        }
+        else
+        {
+            // TODO: Implement in a generic way to support all encodings
+            throw new NotSupportedException($"Encoding {encoding.EncodingName} is not supported.");
+        }
     }
 
     /// <summary>

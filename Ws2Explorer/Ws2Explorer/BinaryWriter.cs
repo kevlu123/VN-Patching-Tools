@@ -195,8 +195,17 @@ public class BinaryWriter
     /// <param name="v"></param>
     public void WriteSjisString(string v)
     {
-        WriteBytes(SjisEncoding.Encoding.GetBytes(v));
-        WriteUInt8(0);
+        WriteString(v, SjisEncoding.Encoding);
+    }
+
+    /// <summary>
+    /// Writes a null terminated GBK encoded string to the
+    /// stream at the current position and advances the position.
+    /// </summary>
+    /// <param name="v"></param>
+    public void WriteGbkString(string v)
+    {
+        WriteString(v, GbkEncoding.Encoding);
     }
 
     /// <summary>
@@ -206,8 +215,7 @@ public class BinaryWriter
     /// <param name="v"></param>
     public void WriteUTF8String(string v)
     {
-        WriteBytes(Encoding.UTF8.GetBytes(v));
-        WriteUInt8(0);
+        WriteString(v, Encoding.UTF8);
     }
 
     /// <summary>
@@ -217,8 +225,19 @@ public class BinaryWriter
     /// <param name="v"></param>
     public void WriteUTF16String(string v)
     {
-        WriteBytes(Encoding.Unicode.GetBytes(v));
-        WriteUInt16(0);
+        WriteString(v, Encoding.Unicode);
+    }
+
+    /// <summary>
+    /// Writes a null terminated string to the stream at the current position
+    /// and advances the position.
+    /// </summary>
+    /// <param name="v"></param>
+    /// <param name="encoding"></param>
+    public void WriteString(string v, Encoding encoding)
+    {
+        WriteBytes(encoding.GetBytes(v));
+        WriteBytes(encoding.GetBytes("\0"));
     }
 
     /// <summary>

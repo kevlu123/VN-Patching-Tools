@@ -2,7 +2,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.WindowsAPICodePack.Dialogs;
 using NAudio.Vorbis;
@@ -211,6 +210,20 @@ partial class MainWindow : Form
             SortFileList((SortMode)config.SortColumn, config.SortInverted);
             files_ListView.Columns[1].Width = config.FileSizeColumnWidth;
             pnaShowEmpty_MenuItem.Checked = config.ShowEmptyPnaFiles;
+
+            var encodings = new Encoding[] {
+                SjisEncoding.Encoding,
+                GbkEncoding.Encoding,
+                Encoding.UTF8,
+                Encoding.Unicode,
+            };
+            var encoding = encodings.FirstOrDefault(e => e.GetPrettyEncodingName() == config.ScriptTextEncoding);
+            if (encoding != null)
+            {
+                state.ScriptTextEncoding = encoding;
+            }
+            UpdateScriptTextEncodingCheckedState();
+
         }
         catch (Exception ex)
         {
@@ -1315,6 +1328,84 @@ partial class MainWindow : Form
                             stats.TextsExceedingMaxLines.Select(lines => string.Join("\r\n", lines))));
                 dialog.ShowDialog();
             }
+        });
+    }
+
+    private void ScriptTextEncoding_MenuItemClicked(object sender, EventArgs e)
+    {
+        if (sender == shiftjisScriptTextEncoding_MenuItem)
+        {
+            state.ScriptTextEncoding = SjisEncoding.Encoding;
+        }
+        else if (sender == gbkScriptTextEncoding_MenuItem)
+        {
+            state.ScriptTextEncoding = GbkEncoding.Encoding;
+        }
+        else if (sender == utf8ScriptTextEncoding_MenuItem)
+        {
+            state.ScriptTextEncoding = Encoding.UTF8;
+        }
+        else if (sender == utf16ScriptTextEncoding_MenuItem)
+        {
+            state.ScriptTextEncoding = Encoding.Unicode;
+        }
+        config.ScriptTextEncoding = state.ScriptTextEncoding.GetPrettyEncodingName();
+
+        UpdateScriptTextEncodingCheckedState();
+    }
+
+    private void UpdateScriptTextEncodingCheckedState()
+    {
+        shiftjisScriptTextEncoding_MenuItem.Checked = state.ScriptTextEncoding == SjisEncoding.Encoding;
+        gbkScriptTextEncoding_MenuItem.Checked = state.ScriptTextEncoding == GbkEncoding.Encoding;
+        utf8ScriptTextEncoding_MenuItem.Checked = state.ScriptTextEncoding == Encoding.UTF8;
+        utf16ScriptTextEncoding_MenuItem.Checked = state.ScriptTextEncoding == Encoding.Unicode;
+    }
+
+    private void ConvertScriptTextEncodingFrom_MenuItemClicked(object sender, EventArgs e)
+    {
+        Encoding oldEncoding;
+        if (sender == convertFromShiftjisScriptTextEncoding_MenuItem)
+        {
+            oldEncoding = SjisEncoding.Encoding;
+        }
+        else if (sender == convertFromGbkScriptTextEncoding_MenuItem)
+        {
+            oldEncoding = GbkEncoding.Encoding;
+        }
+        else if (sender == convertFromUtf8ScriptTextEncoding_MenuItem)
+        {
+            oldEncoding = Encoding.UTF8;
+        }
+        else if (sender == convertFromUtf16ScriptTextEncoding_MenuItem)
+        {
+            oldEncoding = Encoding.Unicode;
+        }
+        else
+        {
+            return;
+        }
+
+        var newEncoding = state.ScriptTextEncoding;
+        if (newEncoding == oldEncoding)
+        {
+            MessageBox.Show(
+                "Cannot convert from an encoding to the same encoding.",
+                "Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        state.ConvertScriptTextEncoding(oldEncoding, newEncoding, () =>
+        {
+            var text = $"Convert script text encoding from {oldEncoding.GetPrettyEncodingName()} to {newEncoding.GetPrettyEncodingName()}?";
+            return MessageBox.Show(
+                text,
+                "Convert encoding",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1) == DialogResult.Yes;
         });
     }
 }

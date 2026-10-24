@@ -7,6 +7,7 @@ using Ws2Explorer.FileTypes;
 using Ws2Explorer.Compiler;
 using Flowchart = System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>;
 using Ws2Directory = Ws2Explorer.FileTypes.Directory;
+using System.Text;
 
 namespace Ws2Explorer.Gui;
 
@@ -37,6 +38,19 @@ class ApplicationState(string? openPath)
     public Action<BinaryStream>? OnPreviewOgg { get; set; }
     public Action<BinaryStream>? OnPreviewFont { get; set; }
     public Action<string>? OnPreviewText { get; set; }
+
+    public Encoding ScriptTextEncoding
+    {
+        get => ScriptCompiler.DefaultEncoding;
+        set
+        {
+            if (ScriptCompiler.DefaultEncoding != value)
+            {
+                ScriptCompiler.DefaultEncoding = value;
+                RefreshFolder();
+            }
+        }
+    }
 
     private Comparison<FileInfo>? sortFileList;
     public Comparison<FileInfo>? SortFileList
@@ -1334,6 +1348,30 @@ class ApplicationState(string? openPath)
         });
     }
 
+    public void ConvertScriptTextEncoding(
+        Encoding oldEncoding,
+        Encoding newEncoding,
+        Func<bool> confirmationPrompt)
+    {
+        Protect(interruptable: false, async ct =>
+        {
+            if (GetGameFolderOrCurrentInternal() is Ws2Directory dir)
+            {
+                if (!confirmationPrompt())
+                {
+                    return;
+                }
+                await GameTool.ConvertScriptTextEncoding(dir, oldEncoding, newEncoding, progress, ct);
+                await RefreshFolderInternal(ct);
+                OnStatus?.Invoke($"Script text encoding conversion from {oldEncoding.GetPrettyEncodingName()} to {newEncoding.GetPrettyEncodingName()} complete.");
+            }
+            else
+            {
+                throw new QuietError("Navigate to the game directory.");
+            }
+        });
+    }
+
     private string GetCurrentFolderPathInternal()
     {
         return Path.Combine(
@@ -1573,4 +1611,3 @@ enum EditorType
     Image,
     Hex,
 }
- 

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using System.Text;
 using System.Text.Json.Nodes;
 using Ws2Explorer.Compiler;
 
@@ -143,14 +144,15 @@ public sealed class Ws2File : ScriptFile, IArchive<Ws2File>
     /// Constructs a WS2 file from a list of ops.
     /// </summary>
     /// <param name="ops"></param>
-    public Ws2File(IEnumerable<Op> ops)
+    /// <param name="encoding">Text encoding used for name and message text.</param>
+    public Ws2File(IEnumerable<Op> ops, Encoding? encoding = null)
     {
         if (!ScriptCompiler.GetScriptVersion(ops).IsWs2())
         {
             throw new ArgumentException("Ops must be for a WS2 script.", nameof(ops));
         }
         Ops = [.. ops];
-        Stream = ScriptCompiler.Compile(ops, out hasUnresolvedLabels);
+        Stream = ScriptCompiler.Compile(ops, out hasUnresolvedLabels, encoding);
     }
 
 

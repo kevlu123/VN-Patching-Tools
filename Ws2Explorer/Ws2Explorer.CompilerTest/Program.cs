@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using System.Text;
 using System.Text.RegularExpressions;
 using Ws2Explorer;
 using Ws2Explorer.Compiler;
@@ -87,7 +88,7 @@ static List<Op> Decompile(BinaryStream stream, DecompileFn decompile, out Script
     }
 }
 
-delegate List<Op> DecompileFn(BinaryStream stream, out ScriptVersion version);
+delegate List<Op> DecompileFn(BinaryStream stream, out ScriptVersion version, Encoding? encoding = null);
 
 class TestResult
 {

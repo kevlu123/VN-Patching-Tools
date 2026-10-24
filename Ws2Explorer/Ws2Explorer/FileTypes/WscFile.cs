@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using System.Text;
 using System.Text.Json.Nodes;
 using Ws2Explorer.Compiler;
 
@@ -149,14 +150,15 @@ public sealed class WscFile : ScriptFile, IArchive<WscFile>
     /// Constructs a WSC file from a list of ops.
     /// </summary>
     /// <param name="ops"></param>
-    public WscFile(IEnumerable<Op> ops)
+    /// <param name="encoding">Text encoding used for name and message text.</param>
+    public WscFile(IEnumerable<Op> ops, Encoding? encoding = null)
     {
         if (!ScriptCompiler.GetScriptVersion(ops).IsWsc())
         {
             throw new ArgumentException("Ops must be for a WSC script.", nameof(ops));
         }
         Ops = [.. ops];
-        Stream = ScriptCompiler.Compile(ops, out hasUnresolvedLabels);
+        Stream = ScriptCompiler.Compile(ops, out hasUnresolvedLabels, encoding);
     }
 
     private WscFile(BinaryStream stream, out DecodeConfidence confidence)

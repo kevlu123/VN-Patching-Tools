@@ -130,12 +130,12 @@ The policy used when writing to a file that already exists.
 
 [Task](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task)<br>
 
-### **ModifyFolder(IArchive, Action&lt;IDictionary&lt;String, BinaryStream&gt;&gt;, IProgress&lt;TaskProgressInfo&gt;, CancellationToken)**
+### **ModifyFolder(IArchive, Action&lt;DisposingDictionary&lt;String, BinaryStream&gt;&gt;, IProgress&lt;TaskProgressInfo&gt;, CancellationToken)**
 
 Modifies an archive.
 
 ```csharp
-public static Task<IArchive> ModifyFolder(IArchive archive, Action<IDictionary<string, BinaryStream>> modify, IProgress<TaskProgressInfo> progress, CancellationToken ct)
+public static Task<IArchive> ModifyFolder(IArchive archive, Action<DisposingDictionary<string, BinaryStream>> modify, IProgress<TaskProgressInfo> progress, CancellationToken ct)
 ```
 
 #### Parameters
@@ -143,7 +143,7 @@ public static Task<IArchive> ModifyFolder(IArchive archive, Action<IDictionary<s
 `archive` [IArchive](./ws2explorer.iarchive.md)<br>
 The archive to modify.
 
-`modify` [Action&lt;IDictionary&lt;String, BinaryStream&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.action-1)<br>
+`modify` [Action&lt;DisposingDictionary&lt;String, BinaryStream&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.action-1)<br>
 The function to modify the contents of the archive.
  The dictionary parameter receives the subfiles in the
  archive. This dictionary is to be modified.
@@ -157,12 +157,12 @@ The function to modify the contents of the archive.
 [Task&lt;IArchive&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 The modified archive.
 
-### **ModifyFolder(IArchive, Func&lt;IDictionary&lt;String, BinaryStream&gt;, Task&gt;, IProgress&lt;TaskProgressInfo&gt;, CancellationToken)**
+### **ModifyFolder(IArchive, Func&lt;DisposingDictionary&lt;String, BinaryStream&gt;, Task&gt;, IProgress&lt;TaskProgressInfo&gt;, CancellationToken)**
 
 Modifies an archive.
 
 ```csharp
-public static Task<IArchive> ModifyFolder(IArchive archive, Func<IDictionary<string, BinaryStream>, Task> modify, IProgress<TaskProgressInfo> progress, CancellationToken ct)
+public static Task<IArchive> ModifyFolder(IArchive archive, Func<DisposingDictionary<string, BinaryStream>, Task> modify, IProgress<TaskProgressInfo> progress, CancellationToken ct)
 ```
 
 #### Parameters
@@ -170,7 +170,7 @@ public static Task<IArchive> ModifyFolder(IArchive archive, Func<IDictionary<str
 `archive` [IArchive](./ws2explorer.iarchive.md)<br>
 The archive to modify.
 
-`modify` [Func&lt;IDictionary&lt;String, BinaryStream&gt;, Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-2)<br>
+`modify` [Func&lt;DisposingDictionary&lt;String, BinaryStream&gt;, Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-2)<br>
 The awaitable function to modify the contents of the archive.
  The dictionary parameter receives the subfiles in the
  archive. This dictionary is to be modified.

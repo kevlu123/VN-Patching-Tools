@@ -88,17 +88,20 @@ public ScriptVersion Version { get; }
 
 ## Constructors
 
-### **WscFile(IEnumerable&lt;Op&gt;)**
+### **WscFile(IEnumerable&lt;Op&gt;, Encoding)**
 
 Constructs a WSC file from a list of ops.
 
 ```csharp
-public WscFile(IEnumerable<Op> ops)
+public WscFile(IEnumerable<Op> ops, Encoding encoding)
 ```
 
 #### Parameters
 
 `ops` [IEnumerable&lt;Op&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
+
+`encoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
+Text encoding used for name and message text.
 
 ## Methods
 

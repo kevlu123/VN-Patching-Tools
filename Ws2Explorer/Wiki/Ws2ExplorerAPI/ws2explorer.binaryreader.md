@@ -264,6 +264,19 @@ public string ReadUTF8String()
 
 [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
 
+### **ReadGbkString()**
+
+Reads a null terminated GBK encoded string at the
+ current position and advances the position.
+
+```csharp
+public string ReadGbkString()
+```
+
+#### Returns
+
+[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+
 ### **ReadUTF16String()**
 
 Reads a null terminated UTF-16 encoded string at the
@@ -272,6 +285,23 @@ Reads a null terminated UTF-16 encoded string at the
 ```csharp
 public string ReadUTF16String()
 ```
+
+#### Returns
+
+[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+### **ReadString(Encoding)**
+
+Reads a null terminated string at the current position and advances the position.
+ Currently, only UTF-8, UTF-16, Shift-JIS, and GBK encodings are supported.
+
+```csharp
+public string ReadString(Encoding encoding)
+```
+
+#### Parameters
+
+`encoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
 
 #### Returns
 

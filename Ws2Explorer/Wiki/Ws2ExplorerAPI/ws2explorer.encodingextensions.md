@@ -1,6 +1,6 @@
 # EncodingExtensions
 
-Namespace: Ws2Explorer.FileTypes
+Namespace: Ws2Explorer
 
 Extensions for the [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding) class.
 
@@ -8,7 +8,7 @@ Extensions for the [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system
 public static class EncodingExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [EncodingExtensions](./ws2explorer.filetypes.encodingextensions.md)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [EncodingExtensions](./ws2explorer.encodingextensions.md)<br>
 Attributes [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods

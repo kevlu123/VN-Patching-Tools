@@ -263,3 +263,28 @@ The transformation function to apply to each string.
 #### Returns
 
 [Task](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task)<br>
+
+### **ConvertScriptTextEncoding(Directory, Encoding, Encoding, IProgress&lt;TaskProgressInfo&gt;, CancellationToken)**
+
+Converts the names and message text encoding of all scripts
+ in the game's WS2/WSC files.
+
+```csharp
+public static Task ConvertScriptTextEncoding(Directory gameFolder, Encoding oldEncoding, Encoding newEncoding, IProgress<TaskProgressInfo> progress, CancellationToken ct)
+```
+
+#### Parameters
+
+`gameFolder` [Directory](./ws2explorer.filetypes.directory.md)<br>
+
+`oldEncoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
+
+`newEncoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
+
+`progress` [IProgress&lt;TaskProgressInfo&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.iprogress-1)<br>
+
+`ct` [CancellationToken](https://docs.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+
+#### Returns
+
+[Task](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task)<br>

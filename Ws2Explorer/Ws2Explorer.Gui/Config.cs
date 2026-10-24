@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using Ws2Explorer.Compiler;
 
 namespace Ws2Explorer.Gui;
 
@@ -34,6 +35,7 @@ class Config
     public bool ShowEmptyPnaFiles { get; set; } = true;
     public int SortColumn { get; set; } = 0;
     public bool SortInverted { get; set; } = false;
+    public string ScriptTextEncoding { get; set; } = ScriptCompiler.DefaultEncoding.GetPrettyEncodingName();
 
     private string savePath;
     private string json;

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using System.Text;
 using Ws2Explorer.Compiler;
 using Ws2Explorer.FileTypes;
 using Directory = Ws2Explorer.FileTypes.Directory;
@@ -566,6 +567,7 @@ end
                 }
                 else
                 {
+                    child.Stream.IncRef();
                     streams.Add(childName, child.Stream);
                 }
             }
@@ -632,11 +634,82 @@ end
                 }
                 else
                 {
+                    child.Stream.IncRef();
                     streams.Add(childName, child.Stream);
                 }
                 pr.Step();
             }
             using var newArc = ((IArchive)rioArcs[arcName]).Create(streams);
+            await gameFolder.WriteFile(arcName, newArc.Stream, progress, ct);
+        }
+    }
+
+    /// <summary>
+    /// Converts the names and message text encoding of all scripts
+    /// in the game's WS2/WSC files.
+    /// </summary>
+    /// <param name="gameFolder"></param>
+    /// <param name="oldEncoding"></param>
+    /// <param name="newEncoding"></param>
+    /// <param name="progress"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
+    public static async Task ConvertScriptTextEncoding(
+        Directory gameFolder,
+        Encoding oldEncoding,
+        Encoding newEncoding,
+        IProgress<TaskProgressInfo>? progress = null,
+        CancellationToken ct = default)
+    {
+        using var rioArcs = new DisposingDictionary<string, IFolder>();
+        foreach (var rioFilename in GetRioFilenames(gameFolder))
+        {
+            var file = await gameFolder.OpenFile(rioFilename, progress, ct)
+                .DecodeWithHint(rioFilename);
+            if (file is not IArchive arc)
+            {
+                file.Dispose();
+                continue;
+            }
+            rioArcs.Add(rioFilename, arc);
+        }
+
+        using var arcChildren = new DisposingDictionary<string, DisposingDictionary<string, BinaryStream>>();
+        foreach (var (name, rioArc) in rioArcs)
+        {
+            arcChildren.Add(name, await rioArc.LoadAllStreams(progress, ct));
+        }
+
+        using var pr = new ProgressReporter(
+            "Transforming text",
+            progress,
+            arcChildren.Values.Sum(children => children.Count));
+
+        foreach (var (arcName, children) in arcChildren)
+        {
+            using var newStreams = new DisposingDictionary<string, BinaryStream>();
+            foreach (var (childName, childStream) in children)
+            {
+                if (childName.EndsWith(".ws2", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    var ops = ScriptCompiler.DecompileWs2(childStream, out _, out _, oldEncoding);
+                    var newStream = ScriptCompiler.Compile(ops, mustResolveLabels: false, newEncoding);
+                    newStreams.Add(childName, newStream);
+                }
+                else if (childName.EndsWith(".wsc", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    var ops = ScriptCompiler.DecompileWsc(childStream, out _, out _, oldEncoding);
+                    var newStream = ScriptCompiler.Compile(ops, mustResolveLabels: false, newEncoding);
+                    newStreams.Add(childName, newStream);
+                }
+                else
+                {
+                    childStream.IncRef();
+                    newStreams.Add(childName, childStream);
+                }
+                pr.Step();
+            }
+            using var newArc = ((IArchive)rioArcs[arcName]).Create(newStreams);
             await gameFolder.WriteFile(arcName, newArc.Stream, progress, ct);
         }
     }

@@ -50,18 +50,6 @@ public IEnumerable<int> Labels { get; }
 
 [IEnumerable&lt;Int32&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
 
-### **Size**
-
-The size of the op in bytes.
-
-```csharp
-public int Size { get; }
-```
-
-#### Property Value
-
-[Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
-
 ## Methods
 
 ### **GetDescription(ScriptVersion)**
@@ -79,6 +67,23 @@ string GetDescription(ScriptVersion version)
 #### Returns
 
 [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+### **GetSize(Encoding)**
+
+Get the size of the op in bytes.
+ Text encoding used for name and message text.
+
+```csharp
+int GetSize(Encoding encoding)
+```
+
+#### Parameters
+
+`encoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
+
+#### Returns
+
+[Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
 
 ### **WithArgument(Int32, Argument)**
 

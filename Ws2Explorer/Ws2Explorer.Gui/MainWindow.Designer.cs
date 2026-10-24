@@ -122,6 +122,11 @@
             viewMetadata_MenuItem = new ToolStripMenuItem();
             viewPna_MenuItem = new ToolStripMenuItem();
             pnaShowEmpty_MenuItem = new ToolStripMenuItem();
+            scriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            shiftjisScriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            gbkScriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            utf8ScriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            utf16ScriptTextEncoding_MenuItem = new ToolStripMenuItem();
             game_MenuItem = new ToolStripMenuItem();
             launchGame_MenuItem = new ToolStripMenuItem();
             toolStripSeparator11 = new ToolStripSeparator();
@@ -134,6 +139,11 @@
             showChoices_MenuItem = new ToolStripMenuItem();
             showFlowchart_MenuItem = new ToolStripMenuItem();
             back_Panel = new Panel();
+            convertScriptTextEncodingFrom_MenuItem = new ToolStripMenuItem();
+            convertFromShiftjisScriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            convertFromGbkScriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            convertFromUtf8ScriptTextEncoding_MenuItem = new ToolStripMenuItem();
+            convertFromUtf16ScriptTextEncoding_MenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)panels_SplitContainer).BeginInit();
             panels_SplitContainer.Panel1.SuspendLayout();
             panels_SplitContainer.SuspendLayout();
@@ -707,7 +717,7 @@
             // 
             // view_MenuItem
             // 
-            view_MenuItem.DropDownItems.AddRange(new ToolStripItem[] { refresh_MenuItem, toolStripSeparator7, goToParent_MenuItem, goBack_MenuItem, goForward_MenuItem, toolStripSeparator8, sortBy_MenuItem, wordWrap_MenuItem, toolStripSeparator9, listFiles_MenuItem, viewMetadata_MenuItem, viewPna_MenuItem });
+            view_MenuItem.DropDownItems.AddRange(new ToolStripItem[] { refresh_MenuItem, toolStripSeparator7, goToParent_MenuItem, goBack_MenuItem, goForward_MenuItem, toolStripSeparator8, sortBy_MenuItem, wordWrap_MenuItem, toolStripSeparator9, listFiles_MenuItem, viewMetadata_MenuItem, viewPna_MenuItem, scriptTextEncoding_MenuItem });
             view_MenuItem.Name = "view_MenuItem";
             view_MenuItem.Size = new Size(44, 20);
             view_MenuItem.Text = "View";
@@ -854,9 +864,47 @@
             pnaShowEmpty_MenuItem.Text = "Show Empty";
             pnaShowEmpty_MenuItem.CheckedChanged += PnaShowEmpty_MenuItemCheckChanged;
             // 
+            // scriptTextEncoding_MenuItem
+            // 
+            scriptTextEncoding_MenuItem.DropDownItems.AddRange(new ToolStripItem[] { shiftjisScriptTextEncoding_MenuItem, gbkScriptTextEncoding_MenuItem, utf8ScriptTextEncoding_MenuItem, utf16ScriptTextEncoding_MenuItem });
+            scriptTextEncoding_MenuItem.Name = "scriptTextEncoding_MenuItem";
+            scriptTextEncoding_MenuItem.Size = new Size(202, 22);
+            scriptTextEncoding_MenuItem.Text = "Script Text Encoding";
+            // 
+            // shiftjisScriptTextEncoding_MenuItem
+            // 
+            shiftjisScriptTextEncoding_MenuItem.Checked = true;
+            shiftjisScriptTextEncoding_MenuItem.CheckOnClick = true;
+            shiftjisScriptTextEncoding_MenuItem.CheckState = CheckState.Checked;
+            shiftjisScriptTextEncoding_MenuItem.Name = "shiftjisScriptTextEncoding_MenuItem";
+            shiftjisScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            shiftjisScriptTextEncoding_MenuItem.Text = "ShiftJIS (default)";
+            shiftjisScriptTextEncoding_MenuItem.Click += ScriptTextEncoding_MenuItemClicked;
+            // 
+            // gbkScriptTextEncoding_MenuItem
+            // 
+            gbkScriptTextEncoding_MenuItem.Name = "gbkScriptTextEncoding_MenuItem";
+            gbkScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            gbkScriptTextEncoding_MenuItem.Text = "GBK";
+            gbkScriptTextEncoding_MenuItem.Click += ScriptTextEncoding_MenuItemClicked;
+            // 
+            // utf8ScriptTextEncoding_MenuItem
+            // 
+            utf8ScriptTextEncoding_MenuItem.Name = "utf8ScriptTextEncoding_MenuItem";
+            utf8ScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            utf8ScriptTextEncoding_MenuItem.Text = "UTF8";
+            utf8ScriptTextEncoding_MenuItem.Click += ScriptTextEncoding_MenuItemClicked;
+            // 
+            // utf16ScriptTextEncoding_MenuItem
+            // 
+            utf16ScriptTextEncoding_MenuItem.Name = "utf16ScriptTextEncoding_MenuItem";
+            utf16ScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            utf16ScriptTextEncoding_MenuItem.Text = "UTF16";
+            utf16ScriptTextEncoding_MenuItem.Click += ScriptTextEncoding_MenuItemClicked;
+            // 
             // game_MenuItem
             // 
-            game_MenuItem.DropDownItems.AddRange(new ToolStripItem[] { launchGame_MenuItem, toolStripSeparator11, setEntry_MenuItem, modifyNames_MenuItem, wrapText_MenuItem, convertLuacToText_MenuItem, toolStripSeparator10, findReferences_MenuItem, showChoices_MenuItem, showFlowchart_MenuItem });
+            game_MenuItem.DropDownItems.AddRange(new ToolStripItem[] { launchGame_MenuItem, toolStripSeparator11, setEntry_MenuItem, modifyNames_MenuItem, wrapText_MenuItem, convertLuacToText_MenuItem, convertScriptTextEncodingFrom_MenuItem, toolStripSeparator10, findReferences_MenuItem, showChoices_MenuItem, showFlowchart_MenuItem });
             game_MenuItem.Name = "game_MenuItem";
             game_MenuItem.Size = new Size(50, 20);
             game_MenuItem.Text = "Game";
@@ -865,20 +913,20 @@
             // 
             launchGame_MenuItem.Name = "launchGame_MenuItem";
             launchGame_MenuItem.ShortcutKeys = Keys.F10;
-            launchGame_MenuItem.Size = new Size(240, 22);
+            launchGame_MenuItem.Size = new Size(257, 22);
             launchGame_MenuItem.Text = "Launch Game (advhd.exe)";
             launchGame_MenuItem.Click += LaunchGame_MenuItemClicked;
             // 
             // toolStripSeparator11
             // 
             toolStripSeparator11.Name = "toolStripSeparator11";
-            toolStripSeparator11.Size = new Size(237, 6);
+            toolStripSeparator11.Size = new Size(254, 6);
             // 
             // setEntry_MenuItem
             // 
             setEntry_MenuItem.Name = "setEntry_MenuItem";
             setEntry_MenuItem.ShortcutKeys = Keys.F11;
-            setEntry_MenuItem.Size = new Size(240, 22);
+            setEntry_MenuItem.Size = new Size(257, 22);
             setEntry_MenuItem.Text = "Set WS2 Entry Point...";
             setEntry_MenuItem.Click += SetEntry_MenuItemClicked;
             // 
@@ -886,7 +934,7 @@
             // 
             modifyNames_MenuItem.Name = "modifyNames_MenuItem";
             modifyNames_MenuItem.ShortcutKeys = Keys.F12;
-            modifyNames_MenuItem.Size = new Size(240, 22);
+            modifyNames_MenuItem.Size = new Size(257, 22);
             modifyNames_MenuItem.Text = "Edit Names...";
             modifyNames_MenuItem.Click += ModifyNames_MenuItemClicked;
             // 
@@ -894,7 +942,7 @@
             // 
             wrapText_MenuItem.Name = "wrapText_MenuItem";
             wrapText_MenuItem.ShortcutKeys = Keys.F9;
-            wrapText_MenuItem.Size = new Size(240, 22);
+            wrapText_MenuItem.Size = new Size(257, 22);
             wrapText_MenuItem.Text = "Wrap Text...";
             wrapText_MenuItem.Click += WrapText_ButtonClicked;
             // 
@@ -902,20 +950,20 @@
             // 
             convertLuacToText_MenuItem.Name = "convertLuacToText_MenuItem";
             convertLuacToText_MenuItem.ShortcutKeys = Keys.F8;
-            convertLuacToText_MenuItem.Size = new Size(240, 22);
+            convertLuacToText_MenuItem.Size = new Size(257, 22);
             convertLuacToText_MenuItem.Text = "Convert Luac to Text...";
             convertLuacToText_MenuItem.Click += ConvertLuacToText_MenuItemClicked;
             // 
             // toolStripSeparator10
             // 
             toolStripSeparator10.Name = "toolStripSeparator10";
-            toolStripSeparator10.Size = new Size(237, 6);
+            toolStripSeparator10.Size = new Size(254, 6);
             // 
             // findReferences_MenuItem
             // 
             findReferences_MenuItem.Name = "findReferences_MenuItem";
             findReferences_MenuItem.ShortcutKeys = Keys.Control | Keys.F;
-            findReferences_MenuItem.Size = new Size(240, 22);
+            findReferences_MenuItem.Size = new Size(257, 22);
             findReferences_MenuItem.Text = "Find String References...";
             findReferences_MenuItem.Click += FindReferences_MenuItemClicked;
             // 
@@ -923,7 +971,7 @@
             // 
             showChoices_MenuItem.Name = "showChoices_MenuItem";
             showChoices_MenuItem.ShortcutKeys = Keys.F7;
-            showChoices_MenuItem.Size = new Size(240, 22);
+            showChoices_MenuItem.Size = new Size(257, 22);
             showChoices_MenuItem.Text = "Show Choices...";
             showChoices_MenuItem.Click += ShowChoices_MenuItem;
             // 
@@ -931,7 +979,7 @@
             // 
             showFlowchart_MenuItem.Name = "showFlowchart_MenuItem";
             showFlowchart_MenuItem.ShortcutKeys = Keys.F6;
-            showFlowchart_MenuItem.Size = new Size(240, 22);
+            showFlowchart_MenuItem.Size = new Size(257, 22);
             showFlowchart_MenuItem.Text = "Show Flowchart...";
             showFlowchart_MenuItem.Click += ShowFlowchart_MenuItemClicked;
             // 
@@ -944,6 +992,41 @@
             back_Panel.Name = "back_Panel";
             back_Panel.Size = new Size(792, 396);
             back_Panel.TabIndex = 6;
+            // 
+            // convertScriptTextEncodingFrom_MenuItem
+            // 
+            convertScriptTextEncodingFrom_MenuItem.DropDownItems.AddRange(new ToolStripItem[] { convertFromShiftjisScriptTextEncoding_MenuItem, convertFromGbkScriptTextEncoding_MenuItem, convertFromUtf8ScriptTextEncoding_MenuItem, convertFromUtf16ScriptTextEncoding_MenuItem });
+            convertScriptTextEncodingFrom_MenuItem.Name = "convertScriptTextEncodingFrom_MenuItem";
+            convertScriptTextEncodingFrom_MenuItem.Size = new Size(257, 22);
+            convertScriptTextEncodingFrom_MenuItem.Text = "Convert Script Text Encoding From";
+            // 
+            // convertFromShiftjisScriptTextEncoding_MenuItem
+            // 
+            convertFromShiftjisScriptTextEncoding_MenuItem.Name = "convertFromShiftjisScriptTextEncoding_MenuItem";
+            convertFromShiftjisScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            convertFromShiftjisScriptTextEncoding_MenuItem.Text = "ShiftJIS";
+            convertFromShiftjisScriptTextEncoding_MenuItem.Click += ConvertScriptTextEncodingFrom_MenuItemClicked;
+            // 
+            // convertFromGbkScriptTextEncoding_MenuItem
+            // 
+            convertFromGbkScriptTextEncoding_MenuItem.Name = "convertFromGbkScriptTextEncoding_MenuItem";
+            convertFromGbkScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            convertFromGbkScriptTextEncoding_MenuItem.Text = "GBK";
+            convertFromGbkScriptTextEncoding_MenuItem.Click += ConvertScriptTextEncodingFrom_MenuItemClicked;
+            // 
+            // convertFromUtf8ScriptTextEncoding_MenuItem
+            // 
+            convertFromUtf8ScriptTextEncoding_MenuItem.Name = "convertFromUtf8ScriptTextEncoding_MenuItem";
+            convertFromUtf8ScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            convertFromUtf8ScriptTextEncoding_MenuItem.Text = "UTF8";
+            convertFromUtf8ScriptTextEncoding_MenuItem.Click += ConvertScriptTextEncodingFrom_MenuItemClicked;
+            // 
+            // convertFromUtf16ScriptTextEncoding_MenuItem
+            // 
+            convertFromUtf16ScriptTextEncoding_MenuItem.Name = "convertFromUtf16ScriptTextEncoding_MenuItem";
+            convertFromUtf16ScriptTextEncoding_MenuItem.Size = new Size(180, 22);
+            convertFromUtf16ScriptTextEncoding_MenuItem.Text = "UTF16";
+            convertFromUtf16ScriptTextEncoding_MenuItem.Click += ConvertScriptTextEncodingFrom_MenuItemClicked;
             // 
             // MainWindow
             // 
@@ -1080,5 +1163,15 @@
         private ToolStripMenuItem sortTypeAscending_MenuItem;
         private ToolStripMenuItem sortTypeDescending_MenuItem;
         private ToolStripMenuItem wrapText_MenuItem;
+        private ToolStripMenuItem scriptTextEncoding_MenuItem;
+        private ToolStripMenuItem utf8ScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem utf16ScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem gbkScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem shiftjisScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem convertScriptTextEncodingFrom_MenuItem;
+        private ToolStripMenuItem convertFromShiftjisScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem convertFromGbkScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem convertFromUtf8ScriptTextEncoding_MenuItem;
+        private ToolStripMenuItem convertFromUtf16ScriptTextEncoding_MenuItem;
     }
 }

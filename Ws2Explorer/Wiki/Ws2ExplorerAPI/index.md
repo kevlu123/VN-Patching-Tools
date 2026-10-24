@@ -24,9 +24,13 @@
 
 [DisposingListExtensions](./ws2explorer.disposinglistextensions.md)
 
+[EncodingExtensions](./ws2explorer.encodingextensions.md)
+
 [FileInfo](./ws2explorer.fileinfo.md)
 
 [FontMeasurer](./ws2explorer.fontmeasurer.md)
+
+[GbkEncoding](./ws2explorer.gbkencoding.md)
 
 [IArchive](./ws2explorer.iarchive.md)
 
@@ -87,8 +91,6 @@
 [BinFile](./ws2explorer.filetypes.binfile.md)
 
 [Directory](./ws2explorer.filetypes.directory.md)
-
-[EncodingExtensions](./ws2explorer.filetypes.encodingextensions.md)
 
 [FontFile](./ws2explorer.filetypes.fontfile.md)
 

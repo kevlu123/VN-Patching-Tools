@@ -169,19 +169,24 @@ public ImmutableArray<WscChoice> WscChoiceArray { get; }
 
 ImmutableArray&lt;WscChoice&gt;<br>
 
-### **Size**
+## Methods
 
-The size of the argument in bytes.
+### **GetSize(Encoding)**
+
+Get the size of the argument in bytes.
+ Text encoding used for name and message text.
 
 ```csharp
-public int Size { get; }
+int GetSize(Encoding encoding)
 ```
 
-#### Property Value
+#### Parameters
+
+`encoding` [Encoding](https://docs.microsoft.com/en-us/dotnet/api/system.text.encoding)<br>
+
+#### Returns
 
 [Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
-
-## Methods
 
 ### **NewLabel(Label)**
 

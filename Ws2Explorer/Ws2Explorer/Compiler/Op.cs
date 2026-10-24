@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Ws2Explorer.Compiler;
@@ -458,24 +459,29 @@ public readonly struct Argument
     public ImmutableArray<WscChoice> WscChoiceArray { get => (ImmutableArray<WscChoice>)Value; }
 
     /// <summary>
-    /// The size of the argument in bytes.
+    /// Get the size of the argument in bytes.
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// </summary>
-    public int Size => Value switch
+    public int GetSize(Encoding? encoding = null)
     {
-        Compiler.Label => 4,
-        Compiler.RelativeLabel => 4,
-        byte => 1,
-        ushort => 2,
-        uint => 4,
-        float => 4,
-        string => 1 + SjisEncoding.Encoding.GetByteCount(String),
-        AffixedString v => 1 + SjisEncoding.Encoding.GetByteCount(v.FullString),
-        ImmutableArray<ushort> v => 1 + (v.Length * 2),
-        ImmutableArray<string> v => 1 + v.Sum(s => 1 + SjisEncoding.Encoding.GetByteCount(s)),
-        ImmutableArray<Ws2Choice> v => 1 + v.Sum(c => 6 + SjisEncoding.Encoding.GetByteCount(c.Text) + c.JumpOp.Size),
-        ImmutableArray<WscChoice> v => 2 + v.Sum(c => 6 + SjisEncoding.Encoding.GetByteCount(c.Text) + c.JumpOp.Size),
-        _ => throw new UnreachableException(),
-    };
+        encoding ??= ScriptCompiler.DefaultEncoding;
+        return Value switch
+        {
+            Compiler.Label => 4,
+            Compiler.RelativeLabel => 4,
+            byte => 1,
+            ushort => 2,
+            uint => 4,
+            float => 4,
+            string => 1 + SjisEncoding.Encoding.GetByteCount(String),
+            AffixedString v => 1 + encoding.GetByteCount(v.FullString),
+            ImmutableArray<ushort> v => 1 + (v.Length * 2),
+            ImmutableArray<string> v => 1 + v.Sum(s => 1 + SjisEncoding.Encoding.GetByteCount(s)),
+            ImmutableArray<Ws2Choice> v => 1 + v.Sum(c => 6 + encoding.GetByteCount(c.Text) + c.JumpOp.GetSize(encoding)),
+            ImmutableArray<WscChoice> v => 2 + v.Sum(c => 6 + encoding.GetByteCount(c.Text) + c.JumpOp.GetSize(encoding)),
+            _ => throw new UnreachableException(),
+        };
+    }
 
     /// <summary>
     /// Creates a label argument.
@@ -689,14 +695,18 @@ public readonly struct Op
     }
 
     /// <summary>
-    /// The size of the op in bytes.
+    /// Get the size of the op in bytes.
+    /// <param name="encoding">Text encoding used for name and message text.</param>
     /// </summary>
-    public int Size => Code switch
+    public int GetSize(Encoding? encoding = null)
     {
-        Opcode.LABEL => 0,
-        Opcode.VERSION => 0,
-        _ => 1 + Arguments.Sum(a => a.Size),
-    };
+        return Code switch
+        {
+            Opcode.LABEL => 0,
+            Opcode.VERSION => 0,
+            _ => 1 + Arguments.Sum(a => a.GetSize(encoding)),
+        };
+    }
 
     /// <summary>
     /// Creates a new op from this with the given argument

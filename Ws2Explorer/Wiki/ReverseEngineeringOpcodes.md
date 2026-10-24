@@ -9,6 +9,11 @@
 
 # Reverse Engineering WS2 Opcodes
 
+Note: You can shortcut the process of finding the opcode format table by simply
+searching the exe for the sequence of bytes `00 01 05 04 04 FF` or any other
+distinctive entry that is normally the same across games, and then finding what points to it using Ghidra. If you've found it,
+you can jump straight to [extracting the opcode format table](#extracting-the-opcode-format-table).
+
 ## Set Up a Ghridra Project
 
 - Open Ghidra > File > New Project... > Non-Shared Project > Fill in project your details > Finish
@@ -191,6 +196,8 @@ LAB_004cc876:
       }
 ```
 
+## Extracting The Opcode Format Table
+
 The format of the opcode table is a jagged 2D array of argument types:
 ```c
 enum type_t : uint8_t
@@ -219,7 +226,7 @@ enum type_t : uint8_t
   end = 0xFF,
 };
 
-type_t* opcode_format_table[255];
+type_t* opcode_format_table[256];
 ```
 
 Example:

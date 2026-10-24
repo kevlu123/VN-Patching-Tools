@@ -10,7 +10,7 @@ parser.add_argument("-p", "--project", help="Path to Ghidra project directory", 
 parser.add_argument("-e", "--exe", help="Name of executable in project without the .exe extension", required=True)
 args = parser.parse_args()
 
-cmd = f'{args.ghidra} "{args.project}" "{args.exe}" -noanalysis -scriptPath "{this_dir}/lib" -postScript decompile.ghidrascript.py -process "{args.exe}.exe"'
+cmd = f'{args.ghidra} "{args.project}" "{args.exe}" -noanalysis -scriptPath "{this_dir}/lib" -postScript decompile_exe.ghidrascript.py -process "{args.exe}.exe"'
 print(cmd)
 print()
 os.system(cmd)

@@ -1,0 +1,56 @@
+{
+    //////////////////////////////////////////
+    // PATCH SELECTION
+    //////////////////////////////////////////
+
+    // The patch to use. Currently only "anatano" is supported.
+    "patch": "anatano",
+
+    // The executable to launch
+    "exe": "anatano.exe",
+
+    //////////////////////////////////////////
+    // APPEARANCE AND BEHAVIOR
+    //////////////////////////////////////////
+
+    // The app name. This is used for various things
+    // including the window title text and the save directory.
+    "app_name": "あなたの事を好きと言わせて",
+
+    // The save directory. Variables that can be used are:
+    // $APP_NAME - The value of the "app_name" setting
+    // $USER_DIR - The user's home directory
+    // $EXE_DIR - The directory containing the executable
+    // $DEFAULT_SAVE_DIR_PARENT - The parent of the unpatched game's save directory.
+    "save_dir": "$DEFAULT_SAVE_DIR_PARENT/$APP_NAME",
+
+    // Font face to use. This must be installed on the system.
+    "font_face": "Consolas",
+
+    // Font size
+    "save_preview_font_size": { "w": 9, "h": 18 },
+    "config_sample_font_size": { "w": 10, "h": 20 },
+    "regular_font_size": { "w": 11, "h": 26 },
+    "choice_font_size": { "w": 14, "h": 28 },
+
+    // Config menu sample text
+    "menu_sample_text": "Sample text",
+    "menu_sample_text_name": "[name]",
+
+    //////////////////////////////////////////
+    // DEBUGGING OPTIONS
+    //////////////////////////////////////////
+
+    // Enable file logging
+    "enable_log_file": false,
+
+    // Enable console window logging
+    "enable_console": false,
+
+    // The minimum log level
+    // 0=trace, 1=debug, 2=info, 3=warn, 4=error, 5=none
+    "log_level": 2,
+
+    // Wait for a debugger to attach before running the game
+    "wait_for_debugger": false
+}

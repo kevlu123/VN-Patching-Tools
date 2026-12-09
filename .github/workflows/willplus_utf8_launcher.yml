@@ -1,0 +1,38 @@
+
+on:
+  push:
+    tags:
+      - 'WillPlusUTF8Launcher-*'
+
+name: Create WillPlus UTF8 Launcher Release
+
+jobs:
+  build:
+    name: Create WillPlus UTF8 Launcher Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup 32-bit MSVC Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Run build script
+        shell: pwsh
+        run: ./WillplusUTF8Launcher/build.ps1
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          $stageDir = "${{ github.ref_name }}"
+          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+          Copy-Item -Path "WillplusUTF8Launcher/build/dist/*" -Destination $stageDir -Recurse
+          Copy-Item -Path "WillplusUTF8Launcher/config/willplus_utf8_launcher_config.template.json" -Destination $stageDir
+          Compress-Archive -Path "$stageDir" -DestinationPath "$stageDir.zip" -Force
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.ref_name }}.zip

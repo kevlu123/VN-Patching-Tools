@@ -12,3 +12,4 @@ All code in this repository is licensed under GPLv3.
 | [Love Kami Restoration Patch](./Love%20Kami%20Restoration%20Patch/) | Restoration of JP content with EN MTL. |
 | [NoDVD Patches](./NoDVD%20Patches/) | NoDVD patches. |
 | [Ws2Explorer](./Ws2Explorer/) | Tool for editing AdvHD engine games. |
+| [WillPlusUTF8Launcher](./WillPlusUTF8Launcher/) | Launcher to enable UTF8 for legacy WillPlus engine games. |
